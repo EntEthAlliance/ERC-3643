@@ -1,5 +1,10 @@
 name: Test workflow
 on: pull_request
+# Least privilege: lint and unit-test jobs only check out the repository
+# and run local checks, so the workflow token is read-only.
+permissions:
+  contents: read
+
 jobs:
   lint:
     name: Lint sources
