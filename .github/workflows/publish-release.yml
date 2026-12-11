@@ -4,10 +4,21 @@ on:
   release:
     types: [published]
 
+# Least privilege: read-only token by default. Only the build job, which
+# attaches coverage.zip to the release, gets contents: write (see below).
+permissions:
+  contents: read
+
 jobs:
   build:
     if: '!github.event.release.prerelease'
     runs-on: ubuntu-latest
+    # Uploading a release asset needs contents: write. The upload step
+    # uses secrets.RELEASE_TOKEN when that secret is configured and falls
+    # back to the workflow token when it is not, so the workflow token must
+    # be able to write release assets for the fallback to keep working.
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v3
       - uses: actions/setup-node@v3
